@@ -15,7 +15,7 @@ export function normalizeSong(raw: any): Song {
     ...raw,
     audioUrl: toAbsoluteUrl(raw.audioUrl) ?? "",
     coverUrl: toAbsoluteUrl(raw.coverUrl),
-    canvasUrl: toAbsoluteUrl(raw.canvasUrl),
+    canvasUrl: toAbsoluteUrl(raw.canvasUrl), // dòng này bắt buộc
     featuredArtists: raw.featuredArtists ?? [],
   };
 }
@@ -86,3 +86,4 @@ export const getArtistRecommendationsApi = (songId: number | string, limit = 5) 
 
 export const getGenreRecommendationsApi = (genreIds: number[], limit = 10) =>
   list(`/recommendations/genres?${qs({ genreIds, limit })}`);
+

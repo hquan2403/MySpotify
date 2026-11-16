@@ -11,6 +11,7 @@ export type Song = {
   artistId: number | string;
   artistName: string;
   featuredArtists?: FeaturedArtist[];
+  canvasUrl?: string | null;
 };
 
 // Ghép "Nghệ sĩ chính, Feat 1, Feat 2"
