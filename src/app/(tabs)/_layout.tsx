@@ -1,4 +1,5 @@
 import MiniPlayerBar from "@/components/player/MiniPlayerBar";
+import { useAuthStore } from "@/store/auth.store";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
@@ -8,6 +9,8 @@ const INACTIVE = "#b3b3b3";
 const TAB_BAR_HEIGHT = 56;
 
 export default function TabsLayout() {
+  const isArtist = useAuthStore((s) => s.user?.role === "ARTIST");
+
   return (
     <View style={{ flex: 1, backgroundColor: "#121212" }}>
       <Tabs
@@ -48,6 +51,17 @@ export default function TabsLayout() {
             title: "Thư viện",
             tabBarIcon: ({ color, size, focused }) => (
               <Ionicons name={focused ? "library" : "library-outline"} size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="studio"
+          options={{
+            title: "Quản lý nhạc",
+            // Chỉ nghệ sĩ mới thấy tab này
+            href: isArtist ? undefined : null,
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons name={focused ? "musical-notes" : "musical-notes-outline"} size={size} color={color} />
             ),
           }}
         />
