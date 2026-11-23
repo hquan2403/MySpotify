@@ -126,12 +126,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       set({ position: s });
     },
 
+    // Shuffle và repeat chỉ bật 1 trong 2: bật cái này thì tắt cái kia
     toggleShuffle() {
-      set((s) => ({ shuffle: !s.shuffle }));
+      set((s) => (s.shuffle ? { shuffle: false } : { shuffle: true, repeat: "off" }));
     },
 
     toggleRepeat() {
-      set((s) => ({ repeat: s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off" }));
+      set((s) => {
+        const repeat: Repeat = s.repeat === "off" ? "all" : s.repeat === "all" ? "one" : "off";
+        return repeat === "off" ? { repeat } : { repeat, shuffle: false };
+      });
     },
   };
 });
