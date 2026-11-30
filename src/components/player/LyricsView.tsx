@@ -3,7 +3,7 @@ import { usePlayerStore } from "@/store/player.store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 
-const ROW_HEIGHT = 56;
+const ROW_HEIGHT = 72; // cố định để getItemLayout tính đúng vị trí cuộn
 
 export default function LyricsView({ height = 360 }: { height?: number }) {
   const song = usePlayerStore((s) => s.current);
@@ -13,6 +13,17 @@ export default function LyricsView({ height = 360 }: { height?: number }) {
 
   const listRef = useRef<FlatList>(null);
   const [userScrolling, setUserScrolling] = useState(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pad = height / 3; // khoảng trống trên/dưới để dòng đầu/cuối cuộn được vào giữa
+
+  // Người dùng thả tay → 2.5 giây sau tự cuộn theo nhạc trở lại
+  function resumeAutoScroll() {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => setUserScrolling(false), 2500);
+  }
+  useEffect(() => () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  }, []);
 
   const lines = data?.lines ?? [];
   const synced = !!data?.synced;
@@ -56,10 +67,18 @@ export default function LyricsView({ height = 360 }: { height?: number }) {
         data={lines}
         keyExtractor={(_, i) => String(i)}
         showsVerticalScrollIndicator={false}
-        getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index })}
-        contentContainerStyle={{ paddingVertical: height / 3 }}
-        onScrollBeginDrag={() => setUserScrolling(true)}
-        onMomentumScrollEnd={() => setTimeout(() => setUserScrolling(false), 2500)}
+        getItemLayout={(_, index) => ({ length: ROW_HEIGHT, offset: pad + ROW_HEIGHT * index, index })}
+        ListHeaderComponent={<View style={{ height: pad }} />}
+        ListFooterComponent={<View style={{ height: pad }} />}
+        onScrollBeginDrag={() => {
+          if (resumeTimer.current) clearTimeout(resumeTimer.current);
+          setUserScrolling(true);
+        }}
+        onScrollEndDrag={resumeAutoScroll}
+        onMomentumScrollBegin={() => {
+          if (resumeTimer.current) clearTimeout(resumeTimer.current);
+        }}
+        onMomentumScrollEnd={resumeAutoScroll}
         onScrollToIndexFailed={() => {}}
         renderItem={({ item, index }) => {
           const active = index === current;
@@ -69,9 +88,12 @@ export default function LyricsView({ height = 360 }: { height?: number }) {
             <Pressable
               disabled={!canSeek}
               onPress={() => seek((item.timeMs as number) / 1000)}
-              style={{ minHeight: ROW_HEIGHT, justifyContent: "center", paddingHorizontal: 8 }}
+              style={{ height: ROW_HEIGHT, justifyContent: "center", paddingHorizontal: 8 }}
             >
             <Text
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
                 style={{
                     textAlign: "center",
                     fontWeight: "800",
