@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import { applyArtistApi, updateMyProfileApi } from "@/services/userApi";
+import { applyArtistApi, updateArtistProfileApi } from "@/services/userApi";
 import { useAuthStore } from "@/store/auth.store";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -29,7 +29,7 @@ export default function ArtistProfile() {
     try {
       const body = { artistName: artistName.trim(), bio: bio.trim() };
       if (isArtist) {
-        await updateMyProfileApi(body);
+        await updateArtistProfileApi(body);
         await refreshProfile().catch(() => {});
         setInfo("Đã lưu hồ sơ.");
       } else {
