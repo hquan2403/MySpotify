@@ -16,7 +16,7 @@ export async function updateAvatarApi(file: PickedFile): Promise<UserProfile> {
 
 // Đổi mật khẩu: 2 bước
 export const requestChangePasswordOtpApi = (b: { currentPassword: string }): Promise<Message> =>
-  request("/users/me/change-password/request-otp", { method: "POST", body: b });
+  request("/users/me/change-password/request-otp", { method: "POST", body: b, logoutOn401: false });
 export const changePasswordApi = (b: { otpCode: string; newPassword: string }): Promise<Message> =>
   request("/users/me/change-password", { method: "PUT", body: b });
 
@@ -27,9 +27,9 @@ export const changeEmailApi = (b: { otpCode: string }): Promise<Message> =>
   request("/users/me/email", { method: "PUT", body: b });   // KHÔNG gửi newEmail
 
 export const disableAccountApi = (b: { password: string }): Promise<Message> =>
-  request("/users/me/disable", { method: "PUT", body: b });
+  request("/users/me/disable", { method: "PUT", body: b, logoutOn401: false });
 export const deleteAccountApi = (b: { password: string }): Promise<Message> =>
-  request("/users/me/delete", { method: "PUT", body: b });
+  request("/users/me/delete", { method: "PUT", body: b, logoutOn401: false });
 
 export const applyArtistApi = (b: { artistName: string; bio?: string }): Promise<Message> =>
   request("/users/me/artist-request", { method: "POST", body: b });

@@ -12,9 +12,10 @@ export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
 
-type Options = { method?: string; body?: unknown; auth?: boolean };
+// logoutOn401: false cho các API kiểm tra mật khẩu (sai mật khẩu không có nghĩa là hết phiên)
+type Options = { method?: string; body?: unknown; auth?: boolean; logoutOn401?: boolean };
 
-async function send(path: string, init: RequestInit, auth: boolean) {
+async function send(path: string, init: RequestInit, auth: boolean, logoutOn401 = true) {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
 
   if (auth) {
@@ -32,7 +33,7 @@ async function send(path: string, init: RequestInit, auth: boolean) {
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (res.status === 401 && auth) {
+    if (res.status === 401 && auth && logoutOn401) {
       await storage.removeToken();
       onUnauthorized?.();
     }
@@ -44,7 +45,7 @@ async function send(path: string, init: RequestInit, auth: boolean) {
   return data;
 }
 
-export function request(path: string, { method = "GET", body, auth = true }: Options = {}) {
+export function request(path: string, { method = "GET", body, auth = true, logoutOn401 = true }: Options = {}) {
   return send(
     path,
     {
@@ -52,7 +53,8 @@ export function request(path: string, { method = "GET", body, auth = true }: Opt
       headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : undefined,
     },
-    auth
+    auth,
+    logoutOn401
   );
 }
 
