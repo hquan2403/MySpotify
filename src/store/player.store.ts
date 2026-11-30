@@ -22,6 +22,7 @@ type PlayerState = {
   seek: (seconds: number) => void;
   toggleShuffle: () => void;
   toggleRepeat: () => void;
+  stop: () => void;
 };
 
 export const usePlayerStore = create<PlayerState>((set, get) => {
@@ -124,6 +125,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const s = Math.max(0, seconds);
       player?.seekTo(s);
       set({ position: s });
+    },
+
+    // Dừng hẳn và xóa hàng đợi (dùng khi đăng xuất)
+    stop() {
+      player?.pause();
+      set({ queue: [], index: 0, current: null, isPlaying: false, position: 0, duration: 0 });
     },
 
     // Shuffle và repeat chỉ bật 1 trong 2: bật cái này thì tắt cái kia

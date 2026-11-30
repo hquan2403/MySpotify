@@ -1,6 +1,7 @@
 import { setUnauthorizedHandler } from "@/services/api";
 import { getTokenFromResponse, loginApi } from "@/services/authApi";
-import { getMyProfileApi } from "@/services/userApi";
+import { getMyProfileApi, logoutApi } from "@/services/userApi";
+import { usePlayerStore } from "@/store/player.store";
 import { storage } from "@/utils/storage";
 import { create } from "zustand";
 
@@ -27,13 +28,11 @@ export const useAuthStore = create<AuthState>((set) => {
       const data = await loginApi({ email, password });
       const token = getTokenFromResponse(data);
       if (!token) {
-        console.log("LOGIN RESPONSE:", data);
         throw new Error("Server không trả về token");
       }
       await storage.setToken(token);
       try {
         const profile = await getMyProfileApi();
-        console.log("PROFILE:", profile);
         set({ user: profile });
       } catch (e) {
         await storage.removeToken();
@@ -42,6 +41,8 @@ export const useAuthStore = create<AuthState>((set) => {
     },
 
     async logout() {
+      await logoutApi().catch(() => {}); // báo server hủy token; lỗi mạng vẫn đăng xuất
+      usePlayerStore.getState().stop();
       await storage.removeToken();
       set({ user: null });
     },
