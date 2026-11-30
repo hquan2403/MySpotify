@@ -17,10 +17,7 @@ export default function CoverImage({ uri, size, rounded = "sm" }: Props) {
         source={{ uri }}
         style={style}
         resizeMode="cover"
-        onError={() => {
-          console.log("COVER LỖI:", uri);
-          setFailed(true);
-        }}
+        onError={() => setFailed(true)}
       />
     );
   }

@@ -39,10 +39,6 @@ export default function Search() {
   // Đang gõ nhưng chưa kịp gửi yêu cầu
   const waiting = text.trim() !== keyword.trim();
 
-  function playSong(song: Song) {
-    console.log("Phát:", song.title, song.audioUrl); // bước sau: nối trình phát
-  }
-
   function renderBody() {
     if (!user) {
       return (
