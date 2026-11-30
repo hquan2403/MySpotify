@@ -6,6 +6,10 @@ export const registerApi = (b: { username: string; email: string; password: stri
 export const verifyOtpApi = (b: { email: string; otpCode: string }) =>
   request("/auth/verify-otp", { method: "POST", body: b, auth: false });
 
+// Gửi lại mã OTP xác thực đăng ký (kiểm tra lại đường dẫn với backend)
+export const resendOtpApi = (b: { email: string }) =>
+  request("/auth/resend-otp", { method: "POST", body: b, auth: false });
+
 export const loginApi = (b: { email: string; password: string }) =>
   request("/auth/login", { method: "POST", body: b, auth: false });
 // Trả { token, userId, username, role }
