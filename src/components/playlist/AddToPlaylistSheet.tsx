@@ -1,6 +1,7 @@
 import CoverImage from "@/components/ui/CoverImage";
 import { playlistError, useMyPlaylists } from "@/hooks/use-playlists";
 import { addSongToPlaylistApi } from "@/services/playlistApi";
+import { useFavoritesStore } from "@/store/favorites.store";
 import { usePlaylistPickerStore } from "@/store/playlist-picker.store";
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ export default function AddToPlaylistSheet() {
       const detail = await addSongToPlaylistApi(playlistId, Number(song.id));
       qc.setQueryData(["playlist", playlistId], detail);
       qc.invalidateQueries({ queryKey: ["playlists"] });
+      // Thêm vào "Bài hát đã thích" → cập nhật nút ♥
+      if (playlistId === useFavoritesStore.getState().playlistId) useFavoritesStore.getState().load();
       close();
     } catch (e: any) {
       setMessage(playlistError(e?.message));

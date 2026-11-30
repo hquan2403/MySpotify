@@ -7,6 +7,7 @@ import { playlistError, usePlaylist } from "@/hooks/use-playlists";
 import {
   addSongToPlaylistApi, deletePlaylistApi, removeSongFromPlaylistApi, updatePlaylistApi,
 } from "@/services/playlistApi";
+import { useFavoritesStore } from "@/store/favorites.store";
 import { usePlayerStore } from "@/store/player.store";
 import { getArtistLabel, type Song } from "@/types/song";
 import { Ionicons } from "@expo/vector-icons";
@@ -73,6 +74,8 @@ export default function PlaylistDetail() {
   function sync(detail: any) {
     qc.setQueryData(["playlist", pid], detail);
     qc.invalidateQueries({ queryKey: ["playlists"] });
+    // Đang sửa "Bài hát đã thích" → cập nhật nút ♥
+    if (pid === useFavoritesStore.getState().playlistId) useFavoritesStore.getState().load();
   }
 
   async function run(fn: () => Promise<any>) {
@@ -126,6 +129,7 @@ export default function PlaylistDetail() {
         await deletePlaylistApi(pid);
         qc.removeQueries({ queryKey: ["playlist", pid] });
         qc.invalidateQueries({ queryKey: ["playlists"] });
+        if (pid === useFavoritesStore.getState().playlistId) useFavoritesStore.getState().load();
         goBack();
       } catch (e: any) {
         setMessage(playlistError(e?.message));
