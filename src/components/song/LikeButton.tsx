@@ -1,18 +1,15 @@
-import { useAuthStore } from "@/store/auth.store";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 import { useFavoritesStore } from "@/store/favorites.store";
 import type { Song } from "@/types/song";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { Alert, Pressable } from "react-native";
 
 export default function LikeButton({ song, size = 22 }: { song: Song; size?: number }) {
-  const router = useRouter();
-  const user = useAuthStore((s) => s.user);
+  const requireAuth = useRequireAuth();
   const liked = useFavoritesStore((s) => s.songs.some((x) => x.id === song.id));
   const toggle = useFavoritesStore((s) => s.toggle);
 
-  async function onPress() {
-    if (!user) return router.push("/login");
+  async function toggleLike() {
     try {
       await toggle(song);
     } catch (e: any) {
@@ -27,7 +24,7 @@ export default function LikeButton({ song, size = 22 }: { song: Song; size?: num
   }
 
   return (
-    <Pressable onPress={onPress} hitSlop={10}>
+    <Pressable onPress={() => requireAuth(toggleLike)} hitSlop={10}>
       <Ionicons name={liked ? "heart" : "heart-outline"} size={size} color={liked ? "#22c55e" : "#b3b3b3"} />
     </Pressable>
   );
