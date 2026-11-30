@@ -68,7 +68,9 @@ export default function Register() {
 
           <View className="mt-4 flex-row justify-center gap-1">
             <Text className="text-neutral-400">Đã có tài khoản?</Text>
-            <Link href="/login" replace className="font-semibold text-white">Đăng nhập</Link>
+            <Link href="/login" replace asChild>
+              <Text className="font-semibold text-white">Đăng nhập</Text>
+            </Link>
           </View>
         </View>
       </ScrollView>

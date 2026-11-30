@@ -57,8 +57,8 @@ export default function Login() {
             placeholder="email@vidu.com" keyboardType="email-address" />
           <Field label="Mật khẩu" value={password} onChangeText={setPassword}
             placeholder="••••••••" secureTextEntry onSubmitEditing={onSubmit} />
-          <Link href="/forgot-password" className="self-end text-sm text-neutral-300">
-            Quên mật khẩu?
+          <Link href="/forgot-password" asChild>
+            <Text className="self-end text-sm text-neutral-300">Quên mật khẩu?</Text>
           </Link>
           {!!error && <Text className="text-red-400">{error}</Text>}
 
@@ -69,7 +69,9 @@ export default function Login() {
 
           <View className="mt-4 flex-row justify-center gap-1">
             <Text className="text-neutral-400">Chưa có tài khoản?</Text>
-            <Link href="/register" replace className="font-semibold text-white">Đăng ký</Link>
+            <Link href="/register" replace asChild>
+              <Text className="font-semibold text-white">Đăng ký</Text>
+            </Link>
           </View>
         </View>
       </ScrollView>
