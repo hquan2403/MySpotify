@@ -36,7 +36,6 @@ export default function CanvasVideo({ uri, playing, width, height, rounded }: Pr
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         nativeControls={false}
-        allowsFullscreen={false}
         allowsPictureInPicture={false}
       />
     </View>

@@ -32,7 +32,7 @@ export default function TabsLayout() {
           options={{
             title: "Trang chủ",
             tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color} />
+              <Ionicons name={focused ? "home" : "home-outline"} size={size} color={color as string} />
             ),
           }}
         />
@@ -41,7 +41,7 @@ export default function TabsLayout() {
           options={{
             title: "Tìm kiếm",
             tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? "search" : "search-outline"} size={size} color={color} />
+              <Ionicons name={focused ? "search" : "search-outline"} size={size} color={color as string} />
             ),
           }}
         />
@@ -50,7 +50,7 @@ export default function TabsLayout() {
           options={{
             title: "Thư viện",
             tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? "library" : "library-outline"} size={size} color={color} />
+              <Ionicons name={focused ? "library" : "library-outline"} size={size} color={color as string} />
             ),
           }}
         />
@@ -61,7 +61,7 @@ export default function TabsLayout() {
             // Chỉ nghệ sĩ mới thấy tab này
             href: isArtist ? undefined : null,
             tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons name={focused ? "musical-notes" : "musical-notes-outline"} size={size} color={color} />
+              <Ionicons name={focused ? "musical-notes" : "musical-notes-outline"} size={size} color={color as string} />
             ),
           }}
         />
