@@ -35,7 +35,7 @@ export default function ChangeEmail() {
     setError("");
     setLoading(true);
     try {
-      await changeEmailApi({ newEmail: newEmail.trim(), otpCode: otp.trim() });
+      await changeEmailApi({ otpCode: otp.trim() });
       await refreshProfile().catch(() => {});
       router.back();
     } catch (e: any) {
