@@ -29,6 +29,35 @@ export async function pickCover(): Promise<PickedFile | null> {
   return { uri: a.uri, name: `cover-${Date.now()}.${ext}`, type };
 }
 
+// Ảnh bài đăng: chọn nhiều ảnh 1 lần (tối đa `remaining`), mỗi ảnh JPG/PNG/WEBP ≤ 2MB
+export async function pickPostImages(remaining: number): Promise<PickedFile[]> {
+  if (remaining <= 0) return [];
+  await ensureLibraryPermission();
+  const res = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    allowsMultipleSelection: true,
+    selectionLimit: remaining,
+    quality: 0.7, // nén để thường dưới 2MB
+    // iOS: đổi ảnh HEIC sang JPG (backend chỉ nhận JPG/PNG/WEBP)
+    preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+  });
+  if (res.canceled) return [];
+
+  // Android cũ có thể bỏ qua selectionLimit, nên vẫn cắt lại
+  return res.assets.slice(0, remaining).map((a, i) => {
+    if (a.fileSize && a.fileSize > 2 * MB) throw new PickError("Mỗi ảnh tối đa 2MB.");
+    const lower = a.uri.toLowerCase();
+    const type = a.mimeType && IMAGE_TYPES.includes(a.mimeType) ? a.mimeType
+      : /\.jpe?g$/.test(lower) ? "image/jpeg"
+      : /\.png$/.test(lower) ? "image/png"
+      : /\.webp$/.test(lower) ? "image/webp"
+      : null;
+    if (!type) throw new PickError("Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.");
+    const ext = type === "image/png" ? "png" : type === "image/webp" ? "webp" : "jpg";
+    return { uri: a.uri, name: `post-${Date.now()}-${i}.${ext}`, type };
+  });
+}
+
 // File nhạc (mp3, m4a, wav…)
 export async function pickAudio(): Promise<(PickedFile & { size?: number }) | null> {
   const res = await DocumentPicker.getDocumentAsync({ type: "audio/*", copyToCacheDirectory: true });

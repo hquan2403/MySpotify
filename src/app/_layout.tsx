@@ -41,6 +41,7 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)" options={{ presentation: "modal" }} />
         <Stack.Screen name="player" options={{ presentation: "modal" }} />
         <Stack.Screen name="account" />
+        <Stack.Screen name="post" />
       </Stack>
       <AddToPlaylistSheet />
       <AuthPromptModal />

@@ -44,7 +44,7 @@ export default function Login() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24 }}
       >
         <View className="mb-8 items-center gap-2">
-          <Text className="text-4xl font-bold text-white">Youtify 🎵</Text>
+          <Text className="text-4xl font-bold text-white">MySpotify 🎵</Text>
           <Text className="text-neutral-400">Đăng nhập để tiếp tục</Text>
         </View>
 

@@ -55,6 +55,15 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
+          name="posts"
+          options={{
+            title: "Bài đăng",
+            tabBarIcon: ({ color, size, focused }) => (
+              <Ionicons name={focused ? "newspaper" : "newspaper-outline"} size={size} color={color as string} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="studio"
           options={{
             title: "Quản lý nhạc",

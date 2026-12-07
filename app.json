@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Youtify",
-    "slug": "Youtify",
+    "name": "MySpotify",
+    "slug": "MySpotify",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "youtify",
+    "scheme": "myspotify",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -24,7 +24,7 @@
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
-      "package": "com.hquan2403.Youtify"
+      "package": "com.myspotify.app"
     },
     "web": {
       "output": "server",
@@ -63,9 +63,6 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "c9b6cf96-ab6b-4465-bdc1-34b1aa363756"
       }
     }
   }

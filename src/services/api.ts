@@ -15,6 +15,30 @@ export function setUnauthorizedHandler(fn: () => void) {
 // logoutOn401: false cho các API kiểm tra mật khẩu (sai mật khẩu không có nghĩa là hết phiên)
 type Options = { method?: string; body?: unknown; auth?: boolean; logoutOn401?: boolean };
 
+// Gửi FormData trên điện thoại bằng XMLHttpRequest của React Native.
+// Từ Expo SDK 52+, fetch toàn cục là expo/fetch: nó KHÔNG nhận phần file dạng { uri, name, type }
+// (báo "Unsupported FormDataPart implementation"), nên upload ảnh / nhạc bằng fetch luôn thất bại.
+function sendFormWithXhr(url: string, method: string, headers: Record<string, string>, body: FormData) {
+  return new Promise<{ status: number; text: string }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    Object.entries(headers).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+    xhr.timeout = 120000; // 2 phút cho file lớn trên mạng chậm
+    xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText });
+    xhr.onerror = () => reject(new Error("Network error"));
+    xhr.ontimeout = () => reject(new Error("Timeout"));
+    xhr.send(body); // không tự đặt Content-Type: XHR tự điền multipart kèm boundary
+  });
+}
+
+function parseJson(text: string) {
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
 async function send(path: string, init: RequestInit, auth: boolean, logoutOn401 = true) {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string>) };
 
@@ -23,22 +47,30 @@ async function send(path: string, init: RequestInit, auth: boolean, logoutOn401 
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  let res: Response;
+  const url = `${API_URL}${path}`;
+  let status: number;
+  let data: any;
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, headers });
+    if (Platform.OS !== "web" && init.body instanceof FormData) {
+      const res = await sendFormWithXhr(url, init.method ?? "POST", headers, init.body);
+      status = res.status;
+      data = parseJson(res.text);
+    } else {
+      const res = await fetch(url, { ...init, headers });
+      status = res.status;
+      data = await res.json().catch(() => null);
+    }
   } catch {
     throw new ApiError("Không kết nối được tới server");
   }
 
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    if (res.status === 401 && auth && logoutOn401) {
+  if (status < 200 || status >= 300) {
+    if (status === 401 && auth && logoutOn401) {
       await storage.removeToken();
       onUnauthorized?.();
     }
     const error = new ApiError(data?.message || "Đã có lỗi xảy ra");
-    error.status = res.status;
+    error.status = status;
     throw error;
   }
 
