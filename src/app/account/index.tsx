@@ -7,9 +7,11 @@ import { useAuthStore } from "@/store/auth.store";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Account() {
   const router = useRouter();
+  const insets = useSafeAreaInsets(); // chừa chỗ cho thanh điều hướng Android (3 nút / thanh vuốt)
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const refreshProfile = useAuthStore((s) => s.refreshProfile);
@@ -37,7 +39,7 @@ export default function Account() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: insets.bottom + 40 }}>
       <View className="items-center gap-2 py-4">
         <Avatar uri={toAbsoluteUrl(user.avatarUrl)} name={name} size={96} />
         <Text className="text-xl font-bold text-white">{name}</Text>

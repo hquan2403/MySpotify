@@ -9,9 +9,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CreatePost() {
   const router = useRouter();
+  const insets = useSafeAreaInsets(); // chừa chỗ cho thanh điều hướng Android (3 nút / thanh vuốt)
   const qc = useQueryClient();
 
   const [content, setContent] = useState("");
@@ -47,7 +49,7 @@ export default function CreatePost() {
   }
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 60 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: insets.bottom + 60 }}>
       <View className="gap-2">
         <TextInput
           value={content} onChangeText={setContent} multiline maxLength={POST_LIMITS.contentMax} autoFocus

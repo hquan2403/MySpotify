@@ -3,6 +3,7 @@ import { useAuthStore } from "@/store/auth.store";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const ACTIVE = "#ffffff";
 const INACTIVE = "#b3b3b3";
@@ -10,6 +11,12 @@ const TAB_BAR_HEIGHT = 56;
 
 export default function TabsLayout() {
   const isArtist = useAuthStore((s) => s.user?.role === "ARTIST");
+
+  // Android 15+ (edge-to-edge): app vẽ tràn xuống dưới thanh điều hướng của hệ thống
+  // (3 nút trở về / màn hình chính / đa nhiệm, hoặc thanh vuốt). insets.bottom là chiều cao
+  // thanh đó: cộng vào để thanh tab nằm TRÊN các nút hệ thống thay vì bị chúng đè lên.
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
 
   return (
     <View style={{ flex: 1, backgroundColor: "#121212" }}>
@@ -22,7 +29,8 @@ export default function TabsLayout() {
             backgroundColor: "#121212",
             borderTopWidth: 0,
             elevation: 0,
-            height: TAB_BAR_HEIGHT,
+            height: tabBarHeight,
+            paddingBottom: insets.bottom, // nền tab kéo dài xuống sau các nút hệ thống, icon nằm phía trên
           },
           tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
         }}
@@ -79,7 +87,7 @@ export default function TabsLayout() {
       {/* MiniPlayer nổi ngay phía trên thanh tab */}
       <View
         pointerEvents="box-none"
-        style={{ position: "absolute", left: 0, right: 0, bottom: TAB_BAR_HEIGHT }}
+        style={{ position: "absolute", left: 0, right: 0, bottom: tabBarHeight }}
       >
         <MiniPlayerBar />
       </View>

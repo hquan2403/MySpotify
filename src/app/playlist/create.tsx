@@ -13,9 +13,11 @@ import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function CreatePlaylist() {
   const router = useRouter();
+  const insets = useSafeAreaInsets(); // chừa chỗ cho thanh điều hướng Android (3 nút / thanh vuốt)
   const qc = useQueryClient();
   const { songId } = useLocalSearchParams<{ songId?: string }>();
 
@@ -76,7 +78,7 @@ export default function CreatePlaylist() {
   }
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 60 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: insets.bottom + 60 }}>
       <Pressable onPress={pickCover} className="items-center active:opacity-80">
         {cover ? (
           <Image source={{ uri: cover.uri }} style={{ width: 140, height: 140, borderRadius: 8 }} />
